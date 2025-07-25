@@ -51,7 +51,10 @@
 			<!-- Usa la última versión estable disponible en Maven Central -->
 			<version>9.5.0</version>
 		</dependency>
-
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-security</artifactId>
+		</dependency>
 		<!-- (Opcional) Lombok para getters/setters -->
 		<dependency>
 			<groupId>org.projectlombok</groupId>
