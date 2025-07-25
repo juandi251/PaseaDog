@@ -10,7 +10,6 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.io.Resource;
 
-import jakarta.annotation.PostConstruct;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
@@ -53,12 +52,7 @@ public class FirebaseConfig {
 
         return FirebaseApp.initializeApp(options);
     }
-    @PostConstruct
-    public void testEnv() {
-        String base64 = System.getenv(FIREBASE_CONFIG_ENV);
-        System.out.println("FIREBASE_CONFIG_BASE64 existe? " + (base64 != null));
-        System.out.println("Base64 length: " + (base64 != null ? base64.length() : "N/A"));
-    }
+
     @Bean
     public Firestore firestore(FirebaseApp firebaseApp) {
         return FirestoreClient.getFirestore(firebaseApp);
