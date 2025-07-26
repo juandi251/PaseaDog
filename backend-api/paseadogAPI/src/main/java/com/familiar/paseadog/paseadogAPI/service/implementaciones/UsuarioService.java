@@ -1,6 +1,7 @@
 package com.familiar.paseadog.paseadogAPI.service.implementaciones;
 
 
+import com.familiar.paseadog.paseadogAPI.domain.MensajeResponse;
 import com.familiar.paseadog.paseadogAPI.domain.Usuario;
 import com.familiar.paseadog.paseadogAPI.repository.interfaces.IUsuarioRepository;
 import com.familiar.paseadog.paseadogAPI.service.interfaces.IUsuarioService;
@@ -21,12 +22,12 @@ public class UsuarioService implements IUsuarioService {
     }
 
     @Override
-    public String registrarUsuario(Usuario usuario) throws ExecutionException, InterruptedException {
+    public MensajeResponse registrarUsuario(Usuario usuario) throws ExecutionException, InterruptedException {
         if (usuario.getEmail() == null || usuario.getEmail() .isBlank())
         {
-            return "el correo es necesario";
+            return new MensajeResponse("500","Correo Obligatorio",null);
         }else {
-            return "usuario creado con el uuid ="+usuarioRepository.create(usuario, null);
+         return  new MensajeResponse("200","Usuario creado exitosamente",usuarioRepository.create(usuario, null));
         }
     }
 }

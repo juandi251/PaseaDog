@@ -10,6 +10,6 @@ export const registrarUsuarioBackend = async (usuario) => {
     },
     body: JSON.stringify(usuario),
   });
-
+console.log("Datos respuesta:", response);
   return response.json();
 };

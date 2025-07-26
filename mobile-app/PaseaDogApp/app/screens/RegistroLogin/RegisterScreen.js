@@ -43,7 +43,7 @@ export default function RegisterScreen({ navigation }) {
       };
       console.log("Datos a enviar:", usuarioData);
       const response = await registrarUsuarioBackend(usuarioData);
-      console.log("Datos respuesta:", response);
+      
       Alert.alert('Registro exitoso', 'Usuario creado correctamente');
       navigation.navigate('Welcome');
     } catch (error) {
