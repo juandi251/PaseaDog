@@ -8,8 +8,8 @@ COPY src src
 RUN chmod +x mvnw
 RUN ./mvnw clean package -DskipTests
 
-# Etapa 2: ejecuta el JAR resultante
-FROM eclipse-temurin:17-jdk-alpine
+# Etapa 2: ejecuta el JAR resultante en una imagen glibc (no Alpine)
+FROM eclipse-temurin:17-jdk-jammy
 VOLUME /tmp
 COPY --from=build /app/target/*.jar app.jar
 ENTRYPOINT ["java","-jar","/app.jar"]
