@@ -25,7 +25,7 @@ public class UsuarioService implements IUsuarioService {
     public MensajeResponse registrarUsuario(Usuario usuario) throws ExecutionException, InterruptedException {
         if (usuario.getEmail() == null || usuario.getEmail() .isBlank())
         {
-            return new MensajeResponse("500","Correo Obligatorio",null);
+            return new MensajeResponse("400","Correo Obligatorio",null);
         }else {
          return  new MensajeResponse("200","Usuario creado exitosamente",usuarioRepository.create(usuario, null));
         }

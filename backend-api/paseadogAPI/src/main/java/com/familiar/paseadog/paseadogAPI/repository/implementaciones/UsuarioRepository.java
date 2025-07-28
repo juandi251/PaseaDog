@@ -14,7 +14,6 @@ import java.util.concurrent.ExecutionException;
 @Repository
 public class UsuarioRepository extends FirestoreBaseRepository<Usuario> implements IUsuarioRepository {
 
-    private static final String COLLECTION_NAME = "usuarios";
 
 
     @Override
@@ -31,7 +30,7 @@ public class UsuarioRepository extends FirestoreBaseRepository<Usuario> implemen
     @Override
     public Usuario findByEmail(String email) throws ExecutionException, InterruptedException {
         Firestore db = FirestoreClient.getFirestore();
-        CollectionReference usuarios = db.collection(COLLECTION_NAME);
+        CollectionReference usuarios = db.collection(getCollectionName());
         Query query = usuarios.whereEqualTo("email", email).limit(1);
         ApiFuture<QuerySnapshot> querySnapshot = query.get();
         if (!querySnapshot.get().isEmpty()) {
