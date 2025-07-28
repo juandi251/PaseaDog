@@ -1,6 +1,7 @@
 package com.familiar.paseadog.paseadogAPI.controllers;
 
 
+import com.familiar.paseadog.paseadogAPI.domain.MensajeResponse;
 import com.familiar.paseadog.paseadogAPI.domain.Usuario;
 import com.familiar.paseadog.paseadogAPI.service.interfaces.IUsuarioService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -22,7 +23,7 @@ public class UsuarioController {
     }
 
     @PostMapping("/registro")
-    public String registrarUsuario(@RequestBody Usuario usuario) throws ExecutionException, InterruptedException {
+    public MensajeResponse registrarUsuario(@RequestBody Usuario usuario) throws ExecutionException, InterruptedException {
         return usuarioService.registrarUsuario(usuario);
     }
 }
