@@ -1,9 +1,9 @@
 package com.familiar.paseadog.paseadogAPI.repository.implementaciones;
 
 
-import com.familiar.paseadog.paseadogAPI.domain.Usuario;
+import com.familiar.paseadog.paseadogAPI.domain.User;
 import com.familiar.paseadog.paseadogAPI.repository.FirestoreBaseRepository;
-import com.familiar.paseadog.paseadogAPI.repository.interfaces.IUsuarioRepository;
+import com.familiar.paseadog.paseadogAPI.repository.interfaces.IUserRepository;
 import com.google.api.core.ApiFuture;
 import com.google.cloud.firestore.*;
 import com.google.firebase.cloud.FirestoreClient;
@@ -12,9 +12,8 @@ import org.springframework.stereotype.Repository;
 import java.util.concurrent.ExecutionException;
 
 @Repository
-public class UsuarioRepository extends FirestoreBaseRepository<Usuario> implements IUsuarioRepository {
+public class UserRepository extends FirestoreBaseRepository<User> implements IUserRepository {
 
-    private static final String COLLECTION_NAME = "usuarios";
 
 
     @Override
@@ -24,19 +23,20 @@ public class UsuarioRepository extends FirestoreBaseRepository<Usuario> implemen
 
 
     @Override
-    protected Class<Usuario> getEntityClass() {
-        return Usuario.class;
+    protected Class<User> getEntityClass() {
+        return User.class;
     }
 
+
     @Override
-    public Usuario findByEmail(String email) throws ExecutionException, InterruptedException {
+    public User findByEmail(String email) throws ExecutionException, InterruptedException {
         Firestore db = FirestoreClient.getFirestore();
-        CollectionReference usuarios = db.collection(COLLECTION_NAME);
+        CollectionReference usuarios = db.collection(getCollectionName());
         Query query = usuarios.whereEqualTo("email", email).limit(1);
         ApiFuture<QuerySnapshot> querySnapshot = query.get();
         if (!querySnapshot.get().isEmpty()) {
             DocumentSnapshot doc = querySnapshot.get().getDocuments().get(0);
-            return doc.toObject(Usuario.class);
+            return doc.toObject(User.class);
         }
         return null;
     }
