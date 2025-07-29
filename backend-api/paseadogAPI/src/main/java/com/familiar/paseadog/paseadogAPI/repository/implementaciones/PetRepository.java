@@ -1,9 +1,8 @@
 package com.familiar.paseadog.paseadogAPI.repository.implementaciones;
 
-import com.familiar.paseadog.paseadogAPI.domain.Mascota;
-import com.familiar.paseadog.paseadogAPI.domain.Usuario;
+import com.familiar.paseadog.paseadogAPI.domain.Pet;
 import com.familiar.paseadog.paseadogAPI.repository.FirestoreBaseRepository;
-import com.familiar.paseadog.paseadogAPI.repository.interfaces.IMascotaRepository;
+import com.familiar.paseadog.paseadogAPI.repository.interfaces.IPetRepository;
 import com.google.api.core.ApiFuture;
 import com.google.cloud.firestore.*;
 import com.google.firebase.cloud.FirestoreClient;
@@ -14,7 +13,7 @@ import java.util.List;
 import java.util.concurrent.ExecutionException;
 
 @Repository
-public class MascotaRepository  extends FirestoreBaseRepository<Mascota> implements IMascotaRepository {
+public class PetRepository extends FirestoreBaseRepository<Pet> implements IPetRepository {
     @Override
     protected String getCollectionName() {
         return "pets";
@@ -22,26 +21,28 @@ public class MascotaRepository  extends FirestoreBaseRepository<Mascota> impleme
 
 
     @Override
-    protected Class<Mascota> getEntityClass() {
-        return Mascota.class;
+    protected Class<Pet> getEntityClass() {
+        return Pet.class;
     }
 
 
+
     @Override
-    public List<Mascota> getPetsbyRaza(String raza) throws ExecutionException, InterruptedException {
+    public List<Pet> getPetsbyBreed(String breed) throws ExecutionException, InterruptedException {
         Firestore db = FirestoreClient.getFirestore();
         CollectionReference mascota = db.collection(getCollectionName());
-        Query query = mascota.whereEqualTo("raza", raza);
+        Query query = mascota.whereEqualTo("breed", breed);
         ApiFuture<QuerySnapshot> querySnapshot = query.get();
 
         List<QueryDocumentSnapshot> documents = querySnapshot.get().getDocuments();
-        List<Mascota> mascotas = new ArrayList<>();
+        List<Pet> pets = new ArrayList<>();
 
         for (DocumentSnapshot doc : documents) {
-            Mascota pet = doc.toObject(Mascota.class);
-            mascotas.add(pet);
+            Pet pet = doc.toObject(Pet.class);
+            pet.setId(doc.getId()); // aquí sí asignamos el UUID
+            pets.add(pet);
         }
 
-        return mascotas;
+        return pets;
     }
 }
