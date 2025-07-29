@@ -4,6 +4,7 @@ import com.google.api.core.ApiFuture;
 import com.google.cloud.firestore.*;
 import org.springframework.beans.factory.annotation.Autowired;
 
+import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ExecutionException;
@@ -22,8 +23,19 @@ public abstract class FirestoreBaseRepository<T> {
                 ? firestore.collection(getCollectionName()).document()
                 : firestore.collection(getCollectionName()).document(id);
 
-        ApiFuture<WriteResult> write = docRef.set(entity);
-        write.get(); // Esperar escritura
+
+        Object dataToSave;
+        try {
+            Method toFirestoreMap = getEntityClass().getMethod("toFirestoreMap");
+            dataToSave = toFirestoreMap.invoke(entity);
+        } catch (NoSuchMethodException e) {
+            dataToSave = entity;
+        } catch (Exception e) {
+            throw new RuntimeException("Error converting entity to Firestore map", e);
+        }
+
+        ApiFuture<WriteResult> write = docRef.set(dataToSave);
+        write.get();
         return docRef.getId();
     }
 
@@ -44,13 +56,29 @@ public abstract class FirestoreBaseRepository<T> {
         List<T> items = new ArrayList<>();
         for (QueryDocumentSnapshot doc : docs) {
             T obj = doc.toObject(getEntityClass());
+            try {
+                getEntityClass()
+                        .getMethod("setId", String.class)
+                        .invoke(obj, doc.getId());
+            } catch (Exception e) {
+
+            }
             items.add(obj);
         }
         return items;
     }
 
-    public void delete(String id) throws ExecutionException, InterruptedException {
-        ApiFuture<WriteResult> write = firestore.collection(getCollectionName()).document(id).delete();
-        write.get();
+    public boolean delete(String id) throws ExecutionException, InterruptedException {
+        DocumentReference docRef = firestore.collection(getCollectionName()).document(id);
+
+        // Transacción para verificar y borrar atómicamente
+        return firestore.runTransaction(transaction -> {
+            DocumentSnapshot snapshot = transaction.get(docRef).get();
+            if (snapshot.exists()) {
+                transaction.delete(docRef);
+                return true;
+            }
+            return false;
+        }).get();
     }
 }
